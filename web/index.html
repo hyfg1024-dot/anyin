@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>安隐</title>
+  <style>
+    :root {
+      --bg: #f5f2eb;
+      --paper: #fbf9f4;
+      --paper-soft: #f0ece3;
+      --ink: #1f2421;
+      --ink-muted: #6c726c;
+      --ink-faint: #a7aca5;
+      --line: #e4dfd4;
+      --pine: #27473c;
+      --pine-soft: rgba(39, 71, 60, 0.08);
+      --pine-mid: rgba(39, 71, 60, 0.18);
+      --yin: #5c635f;
+      --yin-soft: rgba(92, 99, 95, 0.1);
+      --radius: 12px;
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 28px 64px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .brand h1 {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      color: var(--pine);
+    }
+
+    .sync-state {
+      font-size: 12px;
+      color: var(--ink-faint);
+      letter-spacing: 0.04em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn-ghost {
+      font-size: 13px;
+      color: var(--ink-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
+    .btn-ghost:hover {
+      background: var(--paper-soft);
+      color: var(--ink);
+    }
+
+    /* Notice Banner (permission / error) */
+    .notice {
+      display: none;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--pine);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .notice.show { display: block; }
+
+    /* Top Action Bar: 安 & 隐 */
+    .control-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+    }
+
+    .panel-label {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      letter-spacing: 0.18em;
+      color: var(--pine);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-label span.sub {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: var(--ink-faint);
+    }
+
+    .an-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+
+    .chip:hover {
+      border-color: var(--pine);
+      color: var(--pine);
+    }
+
+    .chip.active {
+      background: var(--pine);
+      border-color: var(--pine);
+      color: #f8f6f0;
+    }
+
+    .active-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--pine-soft);
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--pine);
+    }
+
+    .active-banner.show { display: flex; }
+
+    .btn-primary {
+      background: var(--pine);
+      color: #f8f6f0;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+
+    .yin-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 168px;
+      text-align: center;
+    }
+
+    .yin-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-family: var(--font-serif);
+      font-size: 22px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .yin-btn:hover {
+      border-color: var(--pine);
+      color: var(--pine);
+      background: var(--pine-soft);
+    }
+
+    .yin-btn:active { transform: scale(0.96); }
+
+    .yin-today {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Main Workspace: Calendar + Day Detail & Reminders */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Calendar */
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .cal-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      letter-spacing: 0.12em;
+    }
+
+    .cal-nav {
+      display: flex;
+      gap: 6px;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-faint);
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .day {
+      min-height: 74px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--bg);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .day.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .day:not(.empty):hover {
+      border-color: var(--line);
+    }
+
+    .day.selected {
+      border-color: var(--pine);
+      background: var(--paper);
+    }
+
+    .day.lv1 { background: rgba(39, 71, 60, 0.05); }
+    .day.lv2 { background: rgba(39, 71, 60, 0.11); }
+    .day.lv3 { background: rgba(39, 71, 60, 0.18); }
+    .day.selected.lv1, .day.selected.lv2, .day.selected.lv3 {
+      border-color: var(--pine);
+    }
+
+    .day-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .day-num {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .day.today .day-num {
+      color: var(--pine);
+      font-weight: 600;
+    }
+
+    .yin-mark {
+      font-size: 11px;
+      color: var(--yin);
+      letter-spacing: 0.02em;
+    }
+
+    .an-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .an-tag {
+      font-size: 10px;
+      color: var(--pine);
+      background: rgba(39, 71, 60, 0.09);
+      padding: 1px 5px;
+      border-radius: 4px;
+      line-height: 1.4;
+    }
+
+    .cal-foot {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Right Column */
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .day-header h2 {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .log-empty {
+      padding: 28px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-faint);
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--bg);
+      font-size: 13px;
+    }
+
+    .log-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .log-badge {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .log-badge.an {
+      background: var(--pine-soft);
+      color: var(--pine);
+    }
+
+    .log-badge.yin {
+      background: var(--yin-soft);
+      color: var(--yin);
+    }
+
+    .log-meta {
+      font-size: 12px;
+      color: var(--ink-faint);
+      margin-left: 4px;
+    }
+
+    .del-btn {
+      font-size: 12px;
+      color: var(--ink-faint);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .del-btn:hover {
+      color: var(--ink);
+      background: var(--paper-soft);
+    }
+
+    /* Quick Manual Add */
+    .manual-form {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    .manual-form.show { display: flex; }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, input[type="time"], input[type="number"], input[type="text"] {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 10px;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--pine);
+    }
+
+    /* Reminders */
+    .rem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rem-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border-radius: 9px;
+      font-size: 13px;
+    }
+
+    .rem-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .rem-foot {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-faint);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--ink);
+      color: #f6f4ef;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 0.92;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 820px) {
+      .control-bar, .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .yin-box {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+      .yin-today { margin-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>安隐</h1>
+        <span class="sync-state" id="syncState">同步中…</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-ghost" id="btnToday">回到今日</button>
+        <button class="btn-ghost" id="btnRefresh">刷新</button>
+      </div>
+    </header>
+
+    <div class="notice" id="noticeBox"></div>
+
+    <section class="control-bar">
+      <div class="panel">
+        <div class="panel-label">
+          <span>安</span>
+          <span class="sub">点选开始 · 再次点击或点下方结束</span>
+        </div>
+        <div class="an-grid" id="anGrid">
+          <button class="chip" data-cat="专注">专注</button>
+          <button class="chip" data-cat="深度">深度</button>
+          <button class="chip" data-cat="运动">运动</button>
+          <button class="chip" data-cat="静坐">静坐</button>
+          <button class="chip" data-cat="唱诵">唱诵</button>
+          <button class="chip" data-cat="读经">读经</button>
+        </div>
+        <div class="active-banner" id="activeBanner">
+          <span id="activeText">安 · 进行中</span>
+          <button class="btn-primary" id="btnEndAn">结束</button>
+        </div>
+      </div>
+
+      <div class="panel yin-box">
+        <button class="yin-btn" id="btnYin" title="记一次「隐」">隐</button>
+        <div class="yin-today" id="yinToday">今日 0</div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel">
+        <div class="cal-head">
+          <div class="cal-title" id="calTitle">---- 年 -- 月</div>
+          <div class="cal-nav">
+            <button class="btn-ghost" id="prevMonth">上月</button>
+            <button class="btn-ghost" id="nextMonth">下月</button>
+          </div>
+        </div>
+        <div class="weekdays">
+          <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+        </div>
+        <div class="days" id="calDays"></div>
+        <div class="cal-foot">
+          <span id="monthAnStat">本月安住 0 次</span>
+          <span id="monthYinStat">本月隐 0 次</span>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <div class="panel">
+          <div class="day-header">
+            <h2 id="selectedDayTitle">今日</h2>
+            <button class="btn-ghost" id="btnToggleManual">补记</button>
+          </div>
+          <div class="log-list" id="logList"></div>
+
+          <div class="manual-form" id="manualForm">
+            <div class="form-row">
+              <select id="mCat">
+                <option value="专注">安 · 专注</option>
+                <option value="深度">安 · 深度</option>
+                <option value="运动">安 · 运动</option>
+                <option value="静坐">安 · 静坐</option>
+                <option value="唱诵">安 · 唱诵</option>
+                <option value="读经">安 · 读经</option>
+                <option value="隐">隐</option>
+              </select>
+              <input type="time" id="mTime" value="08:00" />
+              <input type="number" id="mDur" value="30" min="1" max="480" style="width:72px" title="分钟" />
+              <span style="font-size:12px;color:var(--ink-faint)">分</span>
+            </div>
+            <div class="form-row" style="justify-content:flex-end;">
+              <button class="btn-primary" id="btnManualSave">写入日历</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-label">
+            <span>提醒</span>
+            <span class="sub">同步至系统提醒 · 手表轻震</span>
+          </div>
+          <div class="rem-list" id="remList"></div>
+          <div class="rem-foot">
+            <span>每日节律锚点</span>
+            <button class="btn-ghost" id="btnSyncRem" style="border-color:var(--line);color:var(--pine);">同步到提醒事项</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      year: new Date().getFullYear(),
+      month: new Date().getMonth() + 1,
+      selectedDate: toDateKey(new Date()),
+      events: [],
+      active: null,
+      reminders: []
+    };
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function toDateKey(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+    function ymStr(y, m) { return `${y}-${pad(m)}`; }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function showNotice(msg) {
+      const box = document.getElementById('noticeBox');
+      if (!msg) {
+        box.classList.remove('show');
+        return;
+      }
+      box.textContent = msg;
+      box.classList.add('show');
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options
+      });
+      return res.json();
+    }
+
+    async function loadMonth() {
+      const ym = ymStr(state.year, state.month);
+      const data = await api(`/api/month?ym=${ym}`);
+      if (!data.ok) {
+        showNotice(data.error || '读取日历失败');
+        document.getElementById('syncState').textContent = '未连接日历';
+        return;
+      }
+      showNotice('');
+      state.events = data.events || [];
+      state.active = data.active || null;
+      document.getElementById('syncState').textContent = data.source ? `${data.source} · ${data.calendar}` : '已同步';
+      renderAll();
+    }
+
+    async function loadReminders() {
+      const data = await api('/api/reminders');
+      if (data.ok) {
+        state.reminders = data.reminders || [];
+        renderReminders();
+      }
+    }
+
+    function renderAll() {
+      renderActive();
+      renderCalendar();
+      renderDayDetail();
+    }
+
+    function renderActive() {
+      const banner = document.getElementById('activeBanner');
+      const chips = document.querySelectorAll('#anGrid .chip');
+      chips.forEach(c => c.classList.remove('active'));
+
+      if (state.active) {
+        const start = new Date(state.active.start);
+        const mins = Math.max(0, Math.round((Date.now() - start.getTime()) / 60000));
+        document.getElementById('activeText').textContent = `安 · ${state.active.category} · 已安住 ${mins} 分钟`;
+        banner.classList.add('show');
+        chips.forEach(c => {
+          if (c.dataset.cat === state.active.category) c.classList.add('active');
+        });
+      } else {
+        banner.classList.remove('show');
+      }
+
+      const todayKey = toDateKey(new Date());
+      const todayYin = state.events.filter(e => e.type === 'yin' && e.start.slice(0, 10) === todayKey).length;
+      document.getElementById('yinToday').textContent = `今日 ${todayYin}`;
+    }
+
+    function renderCalendar() {
+      document.getElementById('calTitle').textContent = `${state.year} 年 ${state.month} 月`;
+      const container = document.getElementById('calDays');
+      container.innerHTML = '';
+
+      const firstDay = new Date(state.year, state.month - 1, 1);
+      const daysInMonth = new Date(state.year, state.month, 0).getDate();
+      // Monday-first offset
+      const startOffset = (firstDay.getDay() + 6) % 7;
+
+      const byDate = {};
+      let monthAn = 0, monthYin = 0;
+      for (const ev of state.events) {
+        const dk = ev.start.slice(0, 10);
+        if (!byDate[dk]) byDate[dk] = { an: [], yin: 0, mins: 0 };
+        if (ev.type === 'yin') {
+          byDate[dk].yin++;
+          monthYin++;
+        } else {
+          if (!byDate[dk].an.includes(ev.category)) byDate[dk].an.push(ev.category);
+          byDate[dk].mins += ev.duration_min || 0;
+          monthAn++;
+        }
+      }
+
+      document.getElementById('monthAnStat').textContent = `本月安 ${monthAn} 次`;
+      document.getElementById('monthYinStat').textContent = `本月隐 ${monthYin} 次`;
+
+      for (let i = 0; i < startOffset; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'day empty';
+        container.appendChild(empty);
+      }
+
+      const todayKey = toDateKey(new Date());
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${state.year}-${pad(state.month)}-${pad(d)}`;
+        const info = byDate[key] || { an: [], yin: 0, mins: 0 };
+        const cell = document.createElement('div');
+        cell.className = 'day';
+        if (key === todayKey) cell.classList.add('today');
+        if (key === state.selectedDate) cell.classList.add('selected');
+        if (info.mins >= 90 || info.an.length >= 3) cell.classList.add('lv3');
+        else if (info.mins >= 30 || info.an.length >= 2) cell.classList.add('lv2');
+        else if (info.an.length >= 1) cell.classList.add('lv1');
+
+        const top = document.createElement('div');
+        top.className = 'day-top';
+        top.innerHTML = `<span class="day-num">${d}</span>` + (info.yin > 0 ? `<span class="yin-mark">隐 ${info.yin}</span>` : '');
+        cell.appendChild(top);
+
+        if (info.an.length > 0) {
+          const dots = document.createElement('div');
+          dots.className = 'an-dots';
+          info.an.slice(0, 4).forEach(cat => {
+            const tag = document.createElement('span');
+            tag.className = 'an-tag';
+            tag.textContent = cat;
+            dots.appendChild(tag);
+          });
+          cell.appendChild(dots);
+        }
+
+        cell.addEventListener('click', () => {
+          state.selectedDate = key;
+          renderCalendar();
+          renderDayDetail();
+        });
+        container.appendChild(cell);
+      }
+    }
+
+    function renderDayDetail() {
+      const todayKey = toDateKey(new Date());
+      document.getElementById('selectedDayTitle').textContent =
+        state.selectedDate === todayKey ? `${state.selectedDate} · 今日` : state.selectedDate;
+
+      const list = document.getElementById('logList');
+      list.innerHTML = '';
+      const dayEvents = state.events.filter(e => e.start.slice(0, 10) === state.selectedDate);
+
+      if (dayEvents.length === 0) {
+        list.innerHTML = '<div class="log-empty">无记录</div>';
+        return;
+      }
+
+      dayEvents.forEach(ev => {
+        const row = document.createElement('div');
+        row.className = 'log-item';
+        const hm = ev.start.slice(11, 16);
+        const badgeClass = ev.type === 'yin' ? 'yin' : 'an';
+        const badgeText = ev.type === 'yin' ? '隐' : '安';
+        const label = ev.type === 'yin'
+          ? '隐'
+          : (ev.in_progress ? `${ev.category} · 进行中` : `${ev.category} · ${ev.duration_min} 分钟`);
+
+        row.innerHTML = `
+          <div class="log-left">
+            <span class="log-badge ${badgeClass}">${badgeText}</span>
+            <span>${label}</span>
+            <span class="log-meta">${hm}</span>
+          </div>
+          <button class="del-btn" title="删除">移除</button>
+        `;
+        row.querySelector('.del-btn').addEventListener('click', async () => {
+          const r = await api('/api/delete', { method: 'POST', body: JSON.stringify({ id: ev.id }) });
+          if (r.ok) {
+            showToast('已移除');
+            await loadMonth();
+          } else {
+            showToast(r.error || '删除失败');
+          }
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function renderReminders() {
+      const list = document.getElementById('remList');
+      list.innerHTML = '';
+      state.reminders.forEach((rem, idx) => {
+        const row = document.createElement('div');
+        row.className = 'rem-row';
+        row.innerHTML = `
+          <label>
+            <input type="checkbox" ${rem.enabled ? 'checked' : ''} />
+            <span>${rem.title}</span>
+          </label>
+          <input type="time" value="${rem.time}" />
+        `;
+        row.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
+          state.reminders[idx].enabled = e.target.checked;
+        });
+        row.querySelector('input[type="time"]').addEventListener('change', (e) => {
+          state.reminders[idx].time = e.target.value;
+        });
+        list.appendChild(row);
+      });
+    }
+
+    // Event bindings
+    document.querySelectorAll('#anGrid .chip').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const cat = btn.dataset.cat;
+        if (state.active) {
+          if (state.active.category === cat) {
+            const r = await api('/api/an/end', { method: 'POST', body: '{}' });
+            if (r.ok) { showToast(`安 · ${cat} 已结束`); await loadMonth(); }
+            return;
+          }
+          showToast(`当前正在「${state.active.category}」，请先结束`);
+          return;
+        }
+        const r = await api('/api/an/start', { method: 'POST', body: JSON.stringify({ category: cat }) });
+        if (r.ok) { showToast(`安 · ${cat}`); await loadMonth(); }
+        else showToast(r.error || '开始失败');
+      });
+    });
+
+    document.getElementById('btnEndAn').addEventListener('click', async () => {
+      const r = await api('/api/an/end', { method: 'POST', body: '{}' });
+      if (r.ok) { showToast('已结束'); await loadMonth(); }
+      else showToast(r.error || '结束失败');
+    });
+
+    document.getElementById('btnYin').addEventListener('click', async () => {
+      const r = await api('/api/yin', { method: 'POST', body: '{}' });
+      if (r.ok) { showToast('隐 · 已记'); await loadMonth(); }
+      else showToast(r.error || '记录失败');
+    });
+
+    document.getElementById('prevMonth').addEventListener('click', () => {
+      state.month--;
+      if (state.month < 1) { state.month = 12; state.year--; }
+      loadMonth();
+    });
+
+    document.getElementById('nextMonth').addEventListener('click', () => {
+      state.month++;
+      if (state.month > 12) { state.month = 1; state.year++; }
+      loadMonth();
+    });
+
+    document.getElementById('btnToday').addEventListener('click', () => {
+      const now = new Date();
+      state.year = now.getFullYear();
+      state.month = now.getMonth() + 1;
+      state.selectedDate = toDateKey(now);
+      loadMonth();
+    });
+
+    document.getElementById('btnRefresh').addEventListener('click', () => loadMonth());
+
+    document.getElementById('btnToggleManual').addEventListener('click', () => {
+      document.getElementById('manualForm').classList.toggle('show');
+    });
+
+    document.getElementById('mCat').addEventListener('change', (e) => {
+      document.getElementById('mDur').disabled = (e.target.value === '隐');
+    });
+
+    document.getElementById('btnManualSave').addEventListener('click', async () => {
+      const cat = document.getElementById('mCat').value;
+      const hm = document.getElementById('mTime').value || '08:00';
+      const dur = parseInt(document.getElementById('mDur').value, 10) || 30;
+      const startIso = `${state.selectedDate}T${hm}:00`;
+
+      let r;
+      if (cat === '隐') {
+        r = await api('/api/yin', { method: 'POST', body: JSON.stringify({ time: startIso }) });
+      } else {
+        r = await api('/api/an/add', { method: 'POST', body: JSON.stringify({ category: cat, start: startIso, duration_min: dur }) });
+      }
+      if (r.ok) {
+        showToast('已写入日历');
+        document.getElementById('manualForm').classList.remove('show');
+        await loadMonth();
+      } else {
+        showToast(r.error || '写入失败');
+      }
+    });
+
+    document.getElementById('btnSyncRem').addEventListener('click', async () => {
+      const r = await api('/api/reminders/sync', {
+        method: 'POST',
+        body: JSON.stringify({ reminders: state.reminders })
+      });
+      if (r.ok) showToast('已同步到系统提醒');
+      else showToast(r.error || '同步失败');
+    });
+
+    // Init
+    loadMonth();
+    loadReminders();
+    setInterval(() => {
+      if (state.active) renderActive();
+    }, 30000);
+  </script>
+</body>
+</html>

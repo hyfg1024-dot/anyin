@@ -1,0 +1,6 @@
+bin/
+.DS_Store
+.anyin_reminders.json
+__pycache__/
+*.pyc
+shortcuts/*.unsigned.shortcut
